@@ -1,110 +1,278 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { BookmarkService } from "@/services/bookmarkService";
+import { Bookmark } from "@/types/quran";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
-import { Collapsible } from '@/components/Collapsible';
-import { ExternalLink } from '@/components/ExternalLink';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+export default function BookmarkScreen() {
+  const router = useRouter();
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-export default function TabTwoScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Explore</ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image source={require('@/assets/images/react-logo.png')} style={{ alignSelf: 'center' }} />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Custom fonts">
-        <ThemedText>
-          Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText> to see how to load{' '}
-          <ThemedText style={{ fontFamily: 'SpaceMono' }}>
-            custom fonts such as this one.
-          </ThemedText>
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/versions/latest/sdk/font">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful <ThemedText type="defaultSemiBold">react-native-reanimated</ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
+  useEffect(() => {
+    loadBookmarks();
+  }, []);
+
+  const loadBookmarks = async () => {
+    try {
+      setLoading(true);
+      const data = await BookmarkService.getBookmarks();
+      console.log("Bookmarks loaded:", data); // Debug log
+      setBookmarks((data || []).sort((a, b) => b.timestamp - a.timestamp));
+    } catch (error) {
+      console.error("Error loading bookmarks:", error);
+      Alert.alert("Error", "Gagal memuat bookmark");
+      setBookmarks([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadBookmarks();
+    setRefreshing(false);
+  };
+
+  const handleBookmarkPress = (bookmark: Bookmark) => {
+    try {
+      if (bookmark && bookmark.surahNumber) {
+        router.push(`/surah/${bookmark.surahNumber}`);
+      }
+    } catch (error) {
+      console.error("Error navigating to bookmark:", error);
+    }
+  };
+
+  const handleRemoveBookmark = async (bookmark: Bookmark) => {
+    try {
+      if (bookmark && bookmark.id) {
+        await BookmarkService.removeBookmark(bookmark.id);
+        await loadBookmarks();
+      }
+    } catch (error) {
+      console.error("Error removing bookmark:", error);
+      Alert.alert("Error", "Gagal menghapus bookmark");
+    }
+  };
+
+  const formatDate = (timestamp: number) => {
+    try {
+      const date = new Date(timestamp);
+      return date.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    } catch (error) {
+      console.error("Error formatting date:", error);
+      return "Unknown date";
+    }
+  };
+
+  // Safe key extractor
+  const keyExtractor = (item: Bookmark, index: number) => {
+    if (!item || !item.id) return `empty-bookmark-${index}`;
+    return item.id;
+  };
+
+  // Safe render item
+  const renderItem = ({ item, index }: { item: Bookmark; index: number }) => {
+    if (!item || !item.id) {
+      console.warn("Invalid bookmark item at index:", index);
+      return null;
+    }
+
+    return (
+      <TouchableOpacity
+        style={styles.bookmarkCard}
+        onPress={() => handleBookmarkPress(item)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.bookmarkContent}>
+          <View style={styles.bookmarkHeader}>
+            <ThemedText style={styles.surahName}>
+              {item.surahName || "Unknown Surah"}
             </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+            <ThemedText style={styles.ayahNumber}>
+              Ayat {item.ayahNumber || "?"}
+            </ThemedText>
+          </View>
+
+          <ThemedText style={styles.ayahText} numberOfLines={2}>
+            {item.ayahText || "No text available"}
+          </ThemedText>
+
+          <ThemedText style={styles.timestamp}>
+            {formatDate(item.timestamp)}
+          </ThemedText>
+        </View>
+
+        <TouchableOpacity
+          style={styles.removeButton}
+          onPress={() => handleRemoveBookmark(item)}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="trash-outline" size={20} color="#ff4444" />
+        </TouchableOpacity>
+      </TouchableOpacity>
+    );
+  };
+
+  if (loading) {
+    return (
+      <ThemedView style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#4CAF50" />
+        <ThemedText style={styles.loadingText}>Memuat bookmark...</ThemedText>
+      </ThemedView>
+    );
+  }
+
+  return (
+    <ThemedView style={styles.container}>
+      <ThemedView style={styles.header}>
+        <ThemedText style={styles.title}>Bookmark</ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Robiah Quran by Fajar Habib Zaelani
+        </ThemedText>
+      </ThemedView>
+
+      {bookmarks.length === 0 ? (
+        <ThemedView style={styles.emptyContainer}>
+          <Ionicons name="bookmark-outline" size={64} color="#ccc" />
+          <ThemedText style={styles.emptyTitle}>Belum ada bookmark</ThemedText>
+          <ThemedText style={styles.emptySubtitle}>
+            Simpan ayat favorit Anda untuk dibaca nanti
+          </ThemedText>
+        </ThemedView>
+      ) : (
+        <FlatList
+          data={bookmarks}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContainer}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          showsVerticalScrollIndicator={false}
+          removeClippedSubviews={false}
+        />
+      )}
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
   },
-  titleContainer: {
-    flexDirection: 'row',
-    gap: 8,
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: "#666",
+  },
+  header: {
+    padding: 20,
+    alignItems: "center",
+    backgroundColor: "#4CAF50",
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "white",
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "rgba(255, 255, 255, 0.8)",
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 40,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#666",
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  emptySubtitle: {
+    fontSize: 16,
+    color: "#999",
+    textAlign: "center",
+  },
+  listContainer: {
+    padding: 16,
+  },
+  bookmarkCard: {
+    flexDirection: "row",
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+  },
+  bookmarkContent: {
+    flex: 1,
+  },
+  bookmarkHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  surahName: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#333",
+  },
+  ayahNumber: {
+    fontSize: 14,
+    color: "#4CAF50",
+    fontWeight: "bold",
+  },
+  ayahText: {
+    fontSize: 16,
+    color: "#666",
+    lineHeight: 24,
+    marginBottom: 8,
+    textAlign: "right",
+  },
+  timestamp: {
+    fontSize: 12,
+    color: "#999",
+  },
+  removeButton: {
+    padding: 8,
+    marginLeft: 12,
   },
 });

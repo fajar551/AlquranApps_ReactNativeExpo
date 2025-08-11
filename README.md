@@ -1,50 +1,154 @@
-# Welcome to your Expo app 👋
+# Robiah Quran by Fajar Habib Zaelani
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi Al-Quran digital yang dibangun dengan React Native dan Expo. Aplikasi ini menyediakan akses lengkap ke Al-Quran dengan fitur-fitur modern seperti pencarian, bookmark, dan audio.
 
-## Get started
+## Fitur Utama
 
-1. Install dependencies
+- 📖 **Daftar Lengkap Surah**: Semua 114 surah Al-Quran dengan informasi lengkap
+- 🔍 **Pencarian Ayat**: Cari ayat berdasarkan kata kunci dalam bahasa Indonesia
+- 🔖 **Bookmark**: Simpan ayat favorit untuk dibaca nanti
+- 🔊 **Audio**: Putar audio ayat dengan qari terkenal
+- 📱 **Responsive Design**: Tampilan yang optimal di berbagai ukuran layar
+- 🌙 **Dark/Light Mode**: Dukungan tema gelap dan terang
+- 🔄 **Offline Support**: Data tersimpan lokal untuk akses offline
 
-   ```bash
-   npm install
-   ```
+## Teknologi yang Digunakan
 
-2. Start the app
+- **React Native**: Framework utama untuk pengembangan aplikasi mobile
+- **Expo**: Platform untuk pengembangan React Native yang cepat
+- **TypeScript**: Untuk type safety dan pengembangan yang lebih baik
+- **Expo Router**: Untuk navigasi antar halaman
+- **AsyncStorage**: Untuk penyimpanan data lokal
+- **Expo AV**: Untuk pemutaran audio
+- **Axios**: Untuk HTTP requests ke API
 
-   ```bash
-   npx expo start
-   ```
+## API yang Digunakan
 
-In the output, you'll find options to open the app in a
+Aplikasi menggunakan API Al-Quran dari [Quran API](https://api.quran.gading.dev) untuk mendapatkan data surah dan ayat.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Instalasi
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+1. Clone repository ini:
 
 ```bash
-npm run reset-project
+git clone <repository-url>
+cd alquran-digital
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+2. Install dependencies:
 
-## Learn more
+```bash
+npm install
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+3. Jalankan aplikasi:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm start
+```
 
-## Join the community
+4. Scan QR code dengan Expo Go app atau tekan:
+   - `a` untuk Android
+   - `i` untuk iOS
+   - `w` untuk web
 
-Join our community of developers creating universal apps.
+## Struktur Proyek
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+alquran-digital/
+├── app/                    # Halaman aplikasi (Expo Router)
+│   ├── (tabs)/            # Tab navigation
+│   │   ├── index.tsx      # Halaman utama (Daftar Surah)
+│   │   ├── explore.tsx    # Halaman Bookmark
+│   │   └── _layout.tsx    # Layout tab
+│   ├── surah/             # Halaman detail surah
+│   │   └── [id].tsx       # Halaman surah dengan parameter dinamis
+│   ├── search.tsx         # Halaman pencarian
+│   └── _layout.tsx        # Layout utama
+├── components/            # Komponen reusable
+│   ├── SurahCard.tsx      # Card untuk menampilkan surah
+│   ├── AyahCard.tsx       # Card untuk menampilkan ayat
+│   └── SearchBar.tsx      # Komponen search bar
+├── services/              # Service layer
+│   ├── quranService.ts    # Service untuk API Al-Quran
+│   ├── bookmarkService.ts # Service untuk bookmark
+│   └── audioService.ts    # Service untuk audio
+├── types/                 # Type definitions
+│   └── quran.ts          # Interface untuk data Al-Quran
+└── assets/               # Assets aplikasi
+```
+
+## Fitur Detail
+
+### 1. Daftar Surah
+
+- Menampilkan semua 114 surah Al-Quran
+- Informasi lengkap: nama Arab, Latin, terjemahan, jumlah ayat
+- Pencarian surah berdasarkan nama atau terjemahan
+- Pull-to-refresh untuk memperbarui data
+
+### 2. Detail Surah
+
+- Menampilkan semua ayat dalam surah
+- Teks Arab dengan terjemahan Indonesia
+- Transliterasi untuk membantu membaca
+- Tombol bookmark untuk menyimpan ayat
+- Tombol audio untuk memutar ayat
+
+### 3. Bookmark
+
+- Daftar ayat yang telah disimpan
+- Informasi surah dan nomor ayat
+- Timestamp kapan ayat disimpan
+- Kemampuan menghapus bookmark
+- Navigasi langsung ke ayat yang di-bookmark
+
+### 4. Pencarian
+
+- Pencarian berdasarkan kata kunci
+- Hasil pencarian dalam bahasa Indonesia
+- Tampilan hasil yang rapi dengan informasi surah
+- Loading state dan empty state
+
+### 5. Audio
+
+- Pemutaran audio ayat dengan qari Mishary Rashid Alafasy
+- Kontrol play/pause
+- Auto-stop saat ayat selesai
+- Volume control
+
+## Pengembangan
+
+### Menambahkan Fitur Baru
+
+1. **Fitur Juz**: Tambahkan halaman untuk menampilkan Al-Quran berdasarkan juz
+2. **Tafsir**: Tambahkan tafsir ayat dari berbagai sumber
+3. **Notifikasi**: Notifikasi untuk mengingatkan membaca Al-Quran
+4. **Widget**: Widget untuk menampilkan ayat hari ini
+5. **Sharing**: Fitur berbagi ayat ke media sosial
+
+### Optimasi
+
+1. **Caching**: Implementasi caching untuk data yang sering diakses
+2. **Lazy Loading**: Load data secara bertahap untuk performa lebih baik
+3. **Image Optimization**: Optimasi gambar dan icon
+4. **Bundle Size**: Optimasi ukuran bundle aplikasi
+
+## Kontribusi
+
+Kontribusi sangat diterima! Silakan buat pull request atau laporkan issue jika menemukan bug atau ingin menambahkan fitur baru.
+
+## Lisensi
+
+Proyek ini menggunakan lisensi MIT. Lihat file LICENSE untuk detail lebih lanjut.
+
+## Kontak
+
+Jika ada pertanyaan atau saran, silakan hubungi:
+
+- Email: [email@example.com]
+- GitHub: [username]
+
+---
+
+**Note**: Aplikasi ini dibuat untuk tujuan edukasi dan ibadah. Semua data Al-Quran diambil dari sumber yang terpercaya dan API yang resmi.
